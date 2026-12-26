@@ -2,7 +2,11 @@ import { chromium, webkit } from 'playwright'
 import { deal } from './src/generator.ts'
 import assert from 'node:assert/strict'
 import { preview } from 'vite'
-const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
+const pages = process.argv.includes('--pages')
+const server = await preview({
+  mode: pages ? 'pages' : 'production',
+  preview: { host: '127.0.0.1', port: 0 },
+})
 try {
   for (const [width, height, engine] of [
     [390, 844, webkit],
@@ -30,6 +34,19 @@ try {
         press(p.getByRole('button', { name, exact: true }))
       const tile = (i) => p.locator('[data-id="' + i + '"]')
       await p.goto(server.resolvedUrls.local[0])
+      if (pages) {
+        const base = new URL(p.url())
+        assert.equal(base.pathname, '/Parejas/')
+        const manifest = await p.request.get(new URL('manifest.webmanifest', base).href)
+        const { start_url, scope, icons } = await manifest.json()
+        assert.equal(start_url, base.pathname)
+        assert.equal(scope, base.pathname)
+        for (const { src } of icons) {
+          const icon = new URL(src, base)
+          assert(icon.href.startsWith(base.href))
+          assert.equal((await p.request.get(icon.href)).headers()['content-type'], 'image/png')
+        }
+      }
       await p.waitForTimeout(1000)
       await p.screenshot({ path: '/tmp/p' + width + '.png' })
       assert.equal(await read(), null)

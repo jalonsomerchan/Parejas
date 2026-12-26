@@ -1,7 +1,9 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === 'pages' ? '/Parejas/' : '/',
+  build: { outDir: mode === 'pages' ? 'dist-pages' : 'dist' },
   plugins: [
     react(),
     VitePWA({
@@ -14,7 +16,7 @@ export default defineConfig({
         background_color: '#062e30',
         display: 'standalone',
         icons: [192, 512].map((n) => ({
-          src: '/' + n + '.png',
+          src: './' + n + '.png',
           sizes: n + 'x' + n,
           type: 'image/png',
         })),
@@ -22,4 +24,4 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{html,js,css,svg,png,woff2}'] },
     }),
   ],
-})
+}))
