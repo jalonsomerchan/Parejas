@@ -182,7 +182,7 @@ small {
     0 0.085em 0.012em #9b6937,
     0 0.11em 0.015em #583c25,
     0 0.15em 0.09em #001d21a6;
-  transition: filter 0.2s;
+  transition: filter 0.2s, background 0.18s;
 }
 .tile span {
   display: grid;
@@ -215,9 +215,49 @@ small {
   filter: drop-shadow(0 0.022em 0.013em #673b2038);
   pointer-events: none;
 }
+/* Selectable tiles stay bright ivory; blocked ones have a distinct
+   matte, cool-grey face, subdued artwork and a lock (not color alone).
+   Do not lower whole-tile opacity: that would reveal tiles underneath. */
+.tile.open {
+  cursor: pointer;
+}
+.tile.open span {
+  border-color: #fff3c8;
+}
 .tile.locked {
-  filter: brightness(0.91) saturate(0.87);
-  cursor: default;
+  cursor: not-allowed;
+  background: linear-gradient(90deg, #77796d, #b0b1a3 10%, #85887a 85%, #616659);
+  box-shadow:
+    0 0.085em 0.012em #65685d,
+    0 0.11em 0.015em #3d443d,
+    0 0.15em 0.09em #001d21a6;
+}
+.tile.locked span {
+  background: linear-gradient(125deg, #b5b9b3, #9da69f 68%, #8b9690);
+  border-color: #858f87;
+  box-shadow: inset 0 0.025em 0.02em #c6ccc6,
+    inset 0 -0.03em 0.035em #69776d, 0 0.06em #7d887f;
+}
+.tile.locked span:after {
+  border-color: #59665c55;
+}
+.tile.locked svg:not(.tile-lock) {
+  filter: grayscale(0.75) saturate(0.6) brightness(0.78);
+  opacity: 0.78;
+}
+.tile .tile-lock {
+  position: absolute;
+  top: 0.065em;
+  right: 0.065em;
+  width: 0.22em;
+  height: 0.22em;
+  padding: 0.035em;
+  border-radius: 0.045em;
+  background: #394942;
+  color: #f1f3eb;
+  stroke-width: 2.4;
+  filter: none;
+  z-index: 1;
 }
 .tile.selected,
 .tile.hint,

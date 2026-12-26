@@ -1,5 +1,6 @@
 import { chromium, webkit } from 'playwright'
 import { deal } from './src/generator.ts'
+import { free } from './src/engine.ts'
 import assert from 'node:assert/strict'
 import { preview } from 'vite'
 const pages = process.argv.includes('--pages')
@@ -31,6 +32,16 @@ try {
       })
       const read = () =>
         p.evaluate(() => JSON.parse(localStorage.getItem('parejas2-game')))
+      async function assertTileStates() {
+        const { board } = await read()
+        const flags = await p.locator('.tile').evaluateAll(nodes =>
+          nodes.map(n => [Number(n.dataset.id), n.getAttribute('aria-disabled'), n.querySelectorAll('.tile-lock').length]),
+        )
+        for (const [i, disabled, locks] of flags) {
+          assert.equal(disabled, String(!free(board, i)))
+          assert.equal(locks, free(board, i) ? 0 : 1)
+        }
+      }
       const press = (l) => (touch ? l.tap() : l.click())
       const click = (name) =>
         press(p.getByRole('button', { name, exact: true }))
@@ -78,6 +89,30 @@ try {
         ),
         'Initial board is clipped',
       )
+      // A blocked face must look and behave differently without becoming
+      // click-through to an underlying tile or entering keyboard tab order.
+      const blocked = await p.locator('.tile.locked').evaluateAll((nodes) =>
+        nodes.map((n) => {
+          const r = n.getBoundingClientRect()
+          return { id: n.dataset.id, x: r.x + r.width / 2, y: r.y + r.height / 2 }
+        }).find(({ id, x, y }) =>
+          document.elementFromPoint(x, y)?.closest('.tile')?.getAttribute('data-id') === id),
+      )
+      assert(blocked, 'Expected a visible blocked tile')
+      assert.equal(await tile(blocked.id).getAttribute('aria-disabled'), 'true')
+      assert.equal(await tile(blocked.id).getAttribute('tabindex'), '-1')
+      assert.equal(await tile(blocked.id).locator('.tile-lock').count(), 1)
+      assert.equal(await p.locator('.tile.open .tile-lock').count(), 0)
+      const open = p.locator('.tile.open').first()
+      assert.equal(await open.getAttribute('aria-disabled'), 'false')
+      assert.notEqual(
+        await open.locator('span').evaluate((n) => getComputedStyle(n).backgroundImage),
+        await tile(blocked.id).locator('span').evaluate((n) => getComputedStyle(n).backgroundImage),
+      )
+      if (touch) await p.touchscreen.tap(blocked.x, blocked.y)
+      else await p.mouse.click(blocked.x, blocked.y)
+      assert.equal(await p.locator('.selected').count(), 0)
+      assert.equal((await read()).moves, 0)
       await p.screenshot({ path: '/tmp/parejas-playing-' + width + '.png' })
       await press(p.getByRole('button', { name: /Pista/ }))
       assert.equal(await p.locator('.hint').count(), 2)
@@ -88,7 +123,9 @@ try {
       await press(tile(c))
       await p.waitForTimeout(500)
       assert.equal((await read()).moves, 1)
+      await assertTileStates()
       await click('Deshacer')
+      await assertTileStates()
       await click('Mezclar')
       const before = await read()
       await click('Pausa')

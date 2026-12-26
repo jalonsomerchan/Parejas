@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { free, type Board as Tiles } from './engine'
 import { Art } from './Art'
+import { LockKeyhole } from 'lucide-react'
 type Props = {
   b: Tiles
   t: number
@@ -53,6 +54,8 @@ const Tile = memo(function Tile({
       data-face={f}
       aria-label={'Ficha ' + (i + 1) + (open ? ' libre' : ' bloqueada')}
       aria-pressed={active === 'selected'}
+      aria-disabled={!open}
+      tabIndex={open ? 0 : -1}
       className={'tile ' + (open ? 'open ' : 'locked ') + active}
       style={
         {
@@ -65,6 +68,7 @@ const Tile = memo(function Tile({
     >
       <span>
         <Art t={t} f={f} />
+        {!open && <LockKeyhole className="tile-lock" aria-hidden />}
       </span>
     </button>
   )
