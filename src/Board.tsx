@@ -103,10 +103,17 @@ export const Board = memo(function Board({
   }, [center, size, points])
   const [w, h] = size
   const ratio = w < h ? 1.24 : 1.16
-  const maxZ = Math.max(...b.map((a) => a.z))
-  const cols = 2 * (1 + Math.max(...b.map((a) => a.x))) + maxZ * 0.12
-  const rows = (Math.max(...b.map((a) => a.y)) + 1) * ratio + maxZ * 0.2 + 0.1
-  const unit = Math.min((w - 10) / cols, (h - 12) / rows, 139)
+  // Fit the actual projected board, including tile relief and a small selection margin.
+  // Use the entire layout (including matched tiles) to keep it stable during play.
+  const leftEdge = Math.min(...b.map((a) => a.x - a.z * 0.12)) - 0.12
+  const rightEdge =
+    Math.max(...b.map((a) => a.x - a.z * 0.12 + 0.982)) + 0.12
+  const topEdge = Math.min(...b.map((a) => a.y * ratio - a.z * 0.2)) - 0.17
+  const bottomEdge =
+    Math.max(...b.map((a) => (a.y + 1) * ratio - a.z * 0.2)) + 0.14
+  const cols = rightEdge - leftEdge
+  const rows = bottomEdge - topEdge
+  const unit = Math.min((w - 4) / cols, (h - 4) / rows, 160)
   function change(k: number, x: number, y: number) {
     const limit = (v: number, n: number) => Math.min(n, Math.max(-n, v))
     set({ k, x: limit(x, w * k * 0.48), y: limit(y, h * k * 0.48) })
@@ -193,8 +200,8 @@ export const Board = memo(function Board({
               <Tile
                 key={i}
                 {...{ i, z, f, t }}
-                x={x + cols / 2 + maxZ * 0.06 - z * 0.12}
-                y={y * ratio + (maxZ - z) * 0.2}
+                x={x - z * 0.12 - leftEdge}
+                y={y * ratio - z * 0.2 - topEdge}
                 open={available[i]}
                 active={
                   lit.includes(i)

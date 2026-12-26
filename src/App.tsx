@@ -18,7 +18,6 @@ import {
   Palette,
   ChevronRight,
   BookOpen,
-  Leaf,
 } from 'lucide-react'
 import confetti from 'canvas-confetti'
 import { Art, Catalog } from './Art'
@@ -276,11 +275,10 @@ function App() {
     },
     { Icon: Shuffle, name: 'Mezclar', run: () => fresh(mix(g)) },
     { Icon: Scan, name: 'Centrar', run: () => reset((c) => c + 1) },
-    { Icon: RotateCcw, name: 'Reiniciar', run: () => open(6) },
   ]
   return (
     <main
-      className={'motion' + motion}
+      className={'motion' + motion + (home ? '' : ' game-focus')}
       style={
         { '--hue': [0, 34, 72, -99, 107, 139][g.t] + 'deg' } as CSSProperties
       }
@@ -336,59 +334,39 @@ function App() {
         </div>
       ) : (
         <div className="game" inert={!!menu}>
-          <header>
-            <div className="logo">
-              <span>
-                <Leaf />
-              </span>
-              Parejas
-            </div>
-            <button className="new" onClick={() => open(2)}>
-              <Plus />
-              Nueva partida
-            </button>
-            <button aria-label="Estadísticas" onClick={() => open(5)}>
-              <Trophy />
-            </button>
-            <button aria-label="Ajustes" onClick={() => open(4)}>
-              <Settings />
-            </button>
-            <button aria-label="Pausa" onClick={() => open(1)}>
+          <header className="game-top">
+            <section className="hud" aria-label="Estado de la partida">
+              <div>
+                <Clock3 aria-hidden="true" />
+                <small>Tiempo</small>
+                <strong>{fmt(g.time)}</strong>
+              </div>
+              <div>
+                <Layers2 aria-hidden="true" />
+                <small>Parejas</small>
+                <strong>{remaining}</strong>
+              </div>
+              <div>
+                <Footprints aria-hidden="true" />
+                <small title="Movimientos">Mov.</small>
+                <strong>{g.moves}</strong>
+              </div>
+            </section>
+            <button
+              className="game-pause"
+              aria-label="Pausa"
+              title="Pausa y menú"
+              disabled={out}
+              onClick={() => open(1)}
+            >
               <Pause fill="currentColor" />
             </button>
           </header>
-          <section className="hud">
-            <div>
-              <Clock3 />
-              <small>Tiempo</small>
-              <strong>{fmt(g.time)}</strong>
-            </div>
-            <div>
-              <Layers2 />
-              <small>Parejas</small>
-              <strong>{remaining}</strong>
-            </div>
-            <div>
-              <Footprints />
-              <small>Movimientos</small>
-              <strong>{g.moves}</strong>
-            </div>
-          </section>
           <Board
             key={round}
             {...{ b, t: g.t, selected, lit, out, pick, center }}
           />
-          <div className="status">
-            <button onClick={() => open(3)}>
-              <Leaf />
-              {themes[g.t]}
-            </button>
-            <i />
-            {shapes[g.s]}
-            <i />
-            {levels[g.d]}
-          </div>
-          <footer>
+          <footer className="game-tools" aria-label="Acciones de juego">
             {actions.map(({ Icon, name, disabled, run }, i) => (
               <button
                 key={name}
@@ -443,7 +421,7 @@ function App() {
               {menu === 1 && (
                 <>
                   <p>
-                    {shapes[g.s]} · {levels[g.d]} · {fmt(g.time)}
+                    {shapes[g.s]} · {levels[g.d]} · {themes[g.t]} · {fmt(g.time)}
                   </p>
                   <button className="primary" onClick={() => open(0)}>
                     <Play />
@@ -456,6 +434,18 @@ function App() {
                   <button onClick={() => open(3)}>
                     <Palette />
                     Cambiar temática
+                  </button>
+                  <button onClick={() => open(6)}>
+                    <RotateCcw />
+                    Reiniciar
+                  </button>
+                  <button onClick={() => open(5)}>
+                    <Trophy />
+                    Estadísticas
+                  </button>
+                  <button onClick={() => open(4)}>
+                    <Settings />
+                    Ajustes
                   </button>
                   <button onClick={() => open(8)}>
                     <BookOpen />

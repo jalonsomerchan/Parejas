@@ -1,6 +1,6 @@
 # Parejas
 
-Puzle de emparejar fichas, hecho con React, TypeScript y Vite. En la portada elige el nivel y pulsa Jugar. Toca el nombre del tablero y la colección para personalizarlos. Desde la pausa puedes volver al inicio. Para cambiar solo las ilustraciones, toca el nombre de la temática bajo el tablero.
+Puzle de emparejar fichas, hecho con React, TypeScript y Vite. En la portada elige el nivel y pulsa Jugar. Toca el nombre del tablero y la colección para personalizarlos. Desde la pausa puedes volver al inicio. Para cambiar solo las ilustraciones, pulsa Pausa → Cambiar temática. La pausa reúne también los ajustes, estadísticas, nueva partida y reinicio; las cuatro acciones habituales permanecen en la barra inferior.
 
 ## Ejecución
 

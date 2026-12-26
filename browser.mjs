@@ -9,7 +9,9 @@ const server = await preview({
 })
 try {
   for (const [width, height, engine] of [
+    [320, 568, chromium],
     [390, 844, webkit],
+    [844, 390, chromium],
     [820, 1180, chromium],
     [1440, 900, chromium],
   ]) {
@@ -54,6 +56,29 @@ try {
       await press(p.getByRole('button', { name: /Normal/ }))
       await click('Jugar')
       await p.waitForTimeout(800)
+      assert.equal(await p.locator('.game-top button').count(), 1)
+      assert.equal(await p.locator('.game-tools button').count(), 4)
+      const area = await p.locator('.area').boundingBox()
+      assert(
+        area.height / height >= 0.72,
+        'The board must have most of the viewport height',
+      )
+      const tileBounds = await p.locator('.tile').evaluateAll((nodes) =>
+        nodes.map((n) => {
+          const r = n.getBoundingClientRect()
+          return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+        }),
+      )
+      assert(
+        tileBounds.every((r) =>
+          r.left >= area.x - 1 &&
+          r.right <= area.x + area.width + 1 &&
+          r.top >= area.y - 1 &&
+          r.bottom <= area.y + area.height + 1,
+        ),
+        'Initial board is clipped',
+      )
+      await p.screenshot({ path: '/tmp/parejas-playing-' + width + '.png' })
       await press(p.getByRole('button', { name: /Pista/ }))
       assert.equal(await p.locator('.hint').count(), 2)
       const [a, c] = await p
@@ -66,7 +91,8 @@ try {
       await click('Deshacer')
       await click('Mezclar')
       const before = await read()
-      await click('Naturaleza')
+      await click('Pausa')
+      await click('Cambiar temática')
       await click('Fantasía')
       assert.deepEqual((await read()).board, before.board)
       await click('Pausa')
@@ -85,12 +111,15 @@ try {
       await click('Continuar')
       assert.equal((await read()).t, 5)
       assert.deepEqual((await read()).board, before.board)
+      await click('Pausa')
       await click('Reiniciar')
       await click('Reiniciar partida')
       assert.equal((await read()).moves, 0)
+      await click('Pausa')
       await click('Ajustes')
       await click('Sin animar')
       await click('Cerrar')
+      await click('Pausa')
       await click('Nueva partida')
       await p.screenshot({ path: '/tmp/setup' + width + '.png' })
       await press(p.getByRole('button', { name: /Experto/ }))
@@ -134,6 +163,7 @@ try {
       await click('Centrar')
       await p.waitForTimeout(100)
       assert.match(await transform(), /scale\(1\)/)
+      await click('Pausa')
       await click('Nueva partida')
       await press(p.getByRole('button', { name: /Fácil/ }))
       await click('Flor')
