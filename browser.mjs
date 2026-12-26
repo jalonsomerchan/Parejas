@@ -36,7 +36,7 @@ try {
       await p.goto(server.resolvedUrls.local[0])
       if (pages) {
         const base = new URL(p.url())
-        assert.equal(base.pathname, '/Parejas/')
+        assert.equal(base.pathname, '/')
         const manifest = await p.request.get(new URL('manifest.webmanifest', base).href)
         const { start_url, scope, icons } = await manifest.json()
         assert.equal(start_url, base.pathname)

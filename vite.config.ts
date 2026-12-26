@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 export default defineConfig(({ mode }) => ({
-  base: mode === 'pages' ? '/Parejas/' : '/',
+  base: '/',
   build: { outDir: mode === 'pages' ? 'dist-pages' : 'dist' },
   plugins: [
     react(),

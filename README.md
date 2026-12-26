@@ -32,12 +32,12 @@ Una vez completada la primera carga y la instalación del service worker, se pue
 
 ## GitHub Pages
 
-El destino previsto es [jalonsomerchan.github.io/Parejas/](https://jalonsomerchan.github.io/Parejas/). En [Settings → Pages](https://github.com/jalonsomerchan/Parejas/settings/pages), selecciona **GitHub Actions** como origen en **Build and deployment**.
+El destino previsto es [parejas.alon.one/](https://parejas.alon.one/). En [Settings → Pages](https://github.com/jalonsomerchan/Parejas/settings/pages), selecciona **GitHub Actions** como origen en **Build and deployment** y guarda `parejas.alon.one` en **Custom domain**.
+
+En la zona DNS de `alon.one`, el registro CNAME de `parejas` debe apuntar a `jalonsomerchan.github.io`. Activa **Enforce HTTPS** cuando GitHub haya emitido el certificado. El flujo de GitHub Actions toma el dominio de los ajustes de Pages.
 
 Después de subir el flujo de trabajo a `master`, cada push a esa rama ejecutará lint, las pruebas del motor y la compilación. Si terminan correctamente, se publicará únicamente el contenido de `dist-pages/`. También se puede iniciar el flujo manualmente desde la pestaña Actions en la rama `master`.
 
-- `npm run build:pages` compila con base `/Parejas/` y mantiene intacta la salida local `dist/`.
-- `npm run preview:pages` sirve esa compilación en la ruta del repositorio.
+- `npm run build:pages` compila con base `/` y mantiene intacta la salida local `dist/`.
+- `npm run preview:pages` sirve esa compilación en la raíz del servidor local.
 - `npm run e2e:pages` comprueba la ruta, el manifiesto, los iconos y la partida con recarga sin conexión en los tres tamaños de pantalla.
-
-Si se cambia el nombre del repositorio, actualiza la base de Pages en `vite.config.ts` y la ruta esperada en `browser.mjs`.
