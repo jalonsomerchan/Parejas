@@ -1,0 +1,49 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body,
+#root,
+main {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  font-family: ui-rounded, 'Avenir Next', 'Trebuchet MS', system-ui, sans-serif;
+  color: #fff4d8;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button {
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-weight: 600;
+  padding: 0;
+  touch-action: manipulation;
+  transition:
+    background 0.16s,
+    transform 0.16s;
+}
+button:disabled {
+  opacity: 0.49;
+  cursor: default;
+}
+button:not(:disabled):active {
+  transform: scale(0.94);
+}
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+button:focus-visible {
+  outline: 3px solid #ffdb74;
+}

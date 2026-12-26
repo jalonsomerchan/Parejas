@@ -1,0 +1,145 @@
+import { chromium, webkit } from 'playwright'
+import { deal } from './src/generator.ts'
+import assert from 'node:assert/strict'
+import { preview } from 'vite'
+const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
+try {
+  for (const [width, height, engine] of [
+    [390, 844, webkit],
+    [820, 1180, chromium],
+    [1440, 900, chromium],
+  ]) {
+    const b = await engine.launch()
+    try {
+      const touch = width < 1000
+      const p = await b.newPage({
+        viewport: { width, height },
+        hasTouch: touch,
+        isMobile: touch,
+      })
+      p.setDefaultTimeout(4000)
+      const errors = []
+      p.on('pageerror', (e) => errors.push(String(e)))
+      p.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text())
+      })
+      const read = () =>
+        p.evaluate(() => JSON.parse(localStorage.getItem('parejas2-game')))
+      const press = (l) => (touch ? l.tap() : l.click())
+      const click = (name) =>
+        press(p.getByRole('button', { name, exact: true }))
+      const tile = (i) => p.locator('[data-id="' + i + '"]')
+      await p.goto(server.resolvedUrls.local[0])
+      await p.waitForTimeout(1000)
+      await p.screenshot({ path: '/tmp/p' + width + '.png' })
+      assert.equal(await read(), null)
+      await press(p.getByRole('button', { name: /Fácil/ }))
+      await press(p.getByRole('button', { name: /Normal/ }))
+      await click('Jugar')
+      await p.waitForTimeout(800)
+      await press(p.getByRole('button', { name: /Pista/ }))
+      assert.equal(await p.locator('.hint').count(), 2)
+      const [a, c] = await p
+        .locator('.hint')
+        .evaluateAll((nodes) => nodes.map((n) => n.dataset.id))
+      await press(tile(a))
+      await press(tile(c))
+      await p.waitForTimeout(500)
+      assert.equal((await read()).moves, 1)
+      await click('Deshacer')
+      await click('Mezclar')
+      const before = await read()
+      await click('Naturaleza')
+      await click('Fantasía')
+      assert.deepEqual((await read()).board, before.board)
+      await click('Pausa')
+      const paused = await read()
+      await p.waitForTimeout(1100)
+      assert.equal((await read()).time, paused.time)
+      await click('Volver al inicio')
+      await click('Jugar')
+      await click('Cancelar')
+      await click('Continuar')
+      await p.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+      await p.context().setOffline(true)
+      await p.reload()
+      await p.waitForTimeout(750)
+      await p.screenshot({ path: '/tmp/home' + width + '.png' })
+      await click('Continuar')
+      assert.equal((await read()).t, 5)
+      assert.deepEqual((await read()).board, before.board)
+      await click('Reiniciar')
+      await click('Reiniciar partida')
+      assert.equal((await read()).moves, 0)
+      await click('Ajustes')
+      await click('Sin animar')
+      await click('Cerrar')
+      await click('Nueva partida')
+      await p.screenshot({ path: '/tmp/setup' + width + '.png' })
+      await press(p.getByRole('button', { name: /Experto/ }))
+      await click('Castillo')
+      await click('Gemas')
+      await click('Jugar')
+      await click('Empezar nueva partida')
+      await p.locator('.tile').first().waitFor()
+      assert.equal(await p.locator('.tile').count(), 144)
+      const box = await p.locator('.area').boundingBox()
+      const x = width / 2,
+        y = box.y + box.height / 2
+      await p.mouse.move(x, y)
+      await p.mouse.down()
+      await p.mouse.move(x + 50, y + 30, { steps: 5 })
+      await p.mouse.up()
+      assert.equal(await p.locator('.selected').count(), 0)
+      const transform = () =>
+        p.locator('.board').evaluate((el) => el.style.transform)
+      assert.match(await transform(), /50px/)
+      if (width === 820) {
+        const cdp = await p.context().newCDPSession(p)
+        for (const [type, d] of [
+          ['touchStart', 40],
+          ['touchMove', 110],
+          ['touchEnd', 0],
+        ]) {
+          await cdp.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints: d
+              ? [
+                  { x: x - d, y, id: 1 },
+                  { x: x + d, y, id: 2 },
+                ]
+              : [],
+          })
+        }
+        await p.waitForTimeout(150)
+        assert.doesNotMatch(await transform(), /scale\(1\)/)
+      }
+      await click('Centrar')
+      await p.waitForTimeout(100)
+      assert.match(await transform(), /scale\(1\)/)
+      await click('Nueva partida')
+      await press(p.getByRole('button', { name: /Fácil/ }))
+      await click('Flor')
+      await click('Animales')
+      await click('Jugar')
+      await click('Empezar nueva partida')
+      await p.locator('.tile').first().waitFor()
+      const g = await read()
+      const { path } = deal(g.d, g.s, g.seed, undefined, g.portrait)
+      for (const pair of path) {
+        for (const i of pair) await press(tile(i))
+        await tile(pair[0]).waitFor({ state: 'detached' })
+      }
+      await p.getByText('¡Victoria!').waitFor()
+      assert.equal((await read()).moves, 24)
+      await press(p.locator('article').getByText('Estadísticas'))
+      assert.equal(await p.locator('.scores span').nth(1).textContent(), '1')
+      assert.deepEqual(errors, [])
+      console.log(width, engine.name(), 'OK')
+    } finally {
+      await b.close()
+    }
+  }
+} finally {
+  await server.close()
+}
