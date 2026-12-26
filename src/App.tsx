@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore, useRef, type CSSProperties } from 'react'
 import {
   Trophy,
   Settings,
@@ -36,6 +36,7 @@ import {
 import { layout } from './generator'
 import { match, mix, record, start, undo, type Stats, type Game } from './state'
 import { restore, save } from './storage'
+import { hasPwaUpdate, subscribePwaUpdate } from './pwa'
 import './App.css'
 const fmt = (n: number) =>
   String(Math.floor(n / 60)).padStart(2, '0') +
@@ -127,6 +128,8 @@ function App() {
     [round, redeal] = useState(0)
   const [message, tell] = useState('')
   const [failed, warn] = useState(false)
+  const pwaUpdate = useSyncExternalStore(subscribePwaUpdate, hasPwaUpdate)
+  const reloading = useRef(false)
   const remaining = left(g.board) / 2,
     playing = remaining > 0
   const b = g.board
@@ -175,6 +178,15 @@ function App() {
   useEffect(() => {
     save('motion', motion)
   }, [motion])
+  useEffect(() => {
+    // Never cut through a match animation, modal confirmation or active game.
+    // The next load can resume the saved game from the home screen.
+    if (!pwaUpdate || reloading.current || out || !(home ? menu === 0 : menu === 1)) return
+    if (started && !save('game', g)) return
+    if (!save('stats', stats) || !save('motion', motion)) return
+    reloading.current = true
+    window.location.reload()
+  }, [pwaUpdate, home, menu, out, started, g, stats, motion])
   useEffect(() => {
     if (home || menu || !playing) return
     const pause = () => {
@@ -382,11 +394,11 @@ function App() {
               </button>
             ))}
           </footer>
-          {(failed || message || (!out && !hint(b).length)) && (
+          {(failed || message || pwaUpdate || (!out && !hint(b).length)) && (
             <aside role="status">
               {failed
                 ? 'No hay espacio para guardar'
-                : message || 'Sin parejas libres · Mezcla o deshaz'}
+                : message || (pwaUpdate ? 'Actualización lista · se aplicará al pausar' : 'Sin parejas libres · Mezcla o deshaz')}
             </aside>
           )}
         </div>

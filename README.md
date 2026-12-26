@@ -6,7 +6,7 @@ Puzle de emparejar fichas, hecho con React, TypeScript y Vite. En la portada eli
 
 Usa Node 24 y npm. Instala con `npm ci` y ejecuta `npm run dev` para desarrollo. Para probar la PWA ejecuta `npm run build` y después `npm run preview`. Para publicar, sirve el contenido de `dist/` en la raíz de un sitio HTTPS.
 
-Una vez completada la primera carga y la instalación del service worker, se puede recargar sin conexión. El progreso, las marcas y la intensidad de animaciones se guardan en localStorage, por navegador y origen. Borrar los datos del sitio borra la partida.
+Una vez completada la primera carga y la instalación del service worker, se puede recargar sin conexión. El progreso, las marcas y la intensidad de animaciones se guardan en localStorage, por navegador y origen. Borrar los datos del sitio borra la partida. La PWA comprueba actualizaciones al arrancar, al volver a primer plano, al recuperar la conexión y cada minuto en primer plano, sin reutilizar la caché HTTP del service worker. Si hay una nueva versión instalada, la aplica en la portada o al pausar, guardando la partida y las estadísticas; no recarga durante una jugada. Se mantiene la recarga sin conexión y no se borra el almacenamiento local.
 
 ## Reglas y controles
 
@@ -27,6 +27,7 @@ Una vez completada la primera carga y la instalación del service worker, se pue
 
 - `npm test` comprueba las reglas, el catálogo, las doce formas distintas por nivel y orientación, y mil semillas por cada combinación de nivel y orientación. Repite la validación después de una mezcla parcial.
 - `npm run lint` ejecuta Oxlint.
+- `npm run test:pwa` simula dos despliegues con la caché HTTP de Pages: comprueba la actualización al recuperar el foco, que no interrumpe una partida, que conserva progreso y estadísticas y que sigue funcionando sin conexión.
 - `npm run e2e` compila y levanta una vista previa temporal. Requiere los navegadores de Playwright, instalables con `npx playwright install chromium webkit`. Ejecuta partidas en WebKit móvil y Chromium en tablet y escritorio. Incluye una recarga sin red, gestos, cambios de temática, reinicio, victoria y estadísticas.
 - `node icons.mjs` regenera los PNG de instalación a partir del SVG original con Chromium.
 

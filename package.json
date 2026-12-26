@@ -12,7 +12,8 @@
     "e2e": "npm run build && node browser.mjs",
     "build:pages": "tsc -b && vite build --mode pages",
     "preview:pages": "vite preview --mode pages",
-    "e2e:pages": "npm run build:pages && node browser.mjs --pages"
+    "e2e:pages": "npm run build:pages && node browser.mjs --pages",
+    "test:pwa": "npm run build:pages && node pwa-update.mjs"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",

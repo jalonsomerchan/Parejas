@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false,
       manifest: {
         lang: 'es',
         name: 'Parejas',
@@ -21,7 +22,13 @@ export default defineConfig(({ mode }) => ({
           type: 'image/png',
         })),
       },
-      workbox: { globPatterns: ['**/*.{html,js,css,svg,png,woff2}'] },
+      workbox: {
+        globPatterns: ['**/*.{html,js,css,svg,png,woff2}'],
+        cleanupOutdatedCaches: true,
+        // Precache a complete build and activate only after its download.
+        skipWaiting: true,
+        clientsClaim: true,
+      },
     }),
   ],
 }))
