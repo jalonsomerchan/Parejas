@@ -1,3 +1,4 @@
+import { track, completion } from "./analytics";
 import { useCallback, useEffect, useState, useSyncExternalStore, useRef, type CSSProperties } from 'react'
 import {
   Trophy,
@@ -161,7 +162,8 @@ function App() {
     if (resume) show(9)
     else fresh(start(config))
   }
-  function fresh(game: Game) {
+  function fresh(game: Game, countStart = true) {
+    if (countStart) track("game_start", { level: game.d + 1 })
     setStarted(true)
     setHome(false)
     clear()
@@ -215,6 +217,7 @@ function App() {
       leave(false)
       clear()
       if (!left(next.board)) {
+        completion({ level: next.d + 1, duration_ms: next.time * 1000 })
         const scores = record(next, stats)
         save('stats', scores)
         update(scores)
@@ -273,6 +276,7 @@ function App() {
         clear()
         if (!pair.length) return toast('Sin parejas libres · Mezcla las fichas')
         light(pair)
+        track("hint_used", { level: g.d + 1 })
         set({ ...g, hints: g.hints - 1 })
       },
     },
@@ -282,10 +286,11 @@ function App() {
       disabled: !g.history.length,
       run: () => {
         clear()
+        if (g.history.length) track("undo_used", { level: g.d + 1 })
         set(undo(g))
       },
     },
-    { Icon: Shuffle, name: 'Mezclar', run: () => fresh(mix(g)) },
+    { Icon: Shuffle, name: 'Mezclar', run: () => fresh(mix(g), false) },
     { Icon: Scan, name: 'Centrar', run: () => reset((c) => c + 1) },
   ]
   return (
@@ -544,7 +549,8 @@ function App() {
                   </button>
                 </>
               )}
-              {menu === 5 && (
+              {menu === 4 && <p style={{fontSize: "0.8rem", lineHeight: 1.4}}>Analítica de juego: contamos aperturas, acciones y resultados agregados, además del tipo de dispositivo y navegador. No guardamos tu IP, User-Agent completo ni identificadores en la analítica, ni usamos cookies de medición. Respetamos DNT y GPC del navegador.</p>}
+{menu === 5 && (
                 <div className="scores">
                   {['Nivel', 'Victorias', 'Tiempo', 'Mov.'].map((x) => (
                     <small key={x}>{x}</small>
@@ -569,7 +575,7 @@ function App() {
                   </p>
                   <button
                     className="primary"
-                    onClick={() => fresh(start(g, g.seed))}
+                    onClick={() => { track("restart", { level: g.d + 1 }); fresh(start(g, g.seed)) }}
                   >
                     Reiniciar partida
                   </button>

@@ -42,3 +42,7 @@ Después de subir el flujo de trabajo a `master`, cada push a esa rama ejecutar�
 - `npm run build:pages` compila con base `/` y mantiene intacta la salida local `dist/`.
 - `npm run preview:pages` sirve esa compilación en la raíz del servidor local.
 - `npm run e2e:pages` comprueba la ruta, el manifiesto, los iconos y la partida con recarga sin conexión en los tres tamaños de pantalla.
+
+## Analítica agregada
+
+Analítica de juego: contamos aperturas, acciones y resultados agregados, además del tipo de dispositivo y navegador. No guardamos tu IP, User-Agent completo ni identificadores en la analítica, ni usamos cookies de medición. Respetamos DNT y GPC del navegador. Los eventos solo se envían desde el dominio HTTPS oficial; la red o el bloqueador de privacidad nunca impiden jugar. No se mide a personas únicas.
